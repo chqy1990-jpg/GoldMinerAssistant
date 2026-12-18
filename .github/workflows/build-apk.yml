@@ -6,7 +6,7 @@ on:
       - 'GoldMinerAssistant-source.zip'
       - '.github/workflows/build-apk.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-24.04
@@ -58,3 +58,13 @@ jobs:
             GoldMinerAssistant/app/build/reports/tests/testDebugUnitTest/
           if-no-files-found: ignore
           retention-days: 14
+      - name: Publish direct APK download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "preview-build-$GITHUB_RUN_NUMBER"
+          GoldMinerAssistant-debug.apk GoldMinerAssistant-debug.apk.sha256
+          --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+          --title "GoldMinerAssistant test APK"
+          --notes "Debug-signed test APK. Build, unit tests and APK signature verification passed. Xiaomi 13 device testing is still required."
+          --prerelease
